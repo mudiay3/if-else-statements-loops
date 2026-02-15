@@ -1,0 +1,84 @@
+---
+title: "Classwork 5"
+author: "Mutlu Dilara Aydın"
+date: "Feb 20, 2026"
+output: pdf_document
+---
+
+## Task 1: Merge Datasets and Create Crosstab
+
+### Load Required Packages
+
+``` r
+install.packages("dplyr")
+install.packages("gmodels")
+library(dplyr)
+library(gmodels)
+```
+
+### Bring the Datasets from PC to R
+
+``` r
+diplomatic_data <- read.csv("C:/Users/User/Desktop/diplomacy_test.csv")
+trade_data <- read.csv("C:/Users/User/Desktop/trade_test.csv")
+```
+
+### Merge Datasets
+
+``` r
+merged_data <- inner_join(diplomatic_data, trade_data, by = c("ccode1", "ccode2", "year"))
+```
+
+### Create a Simple Crosstab of Two Variables
+
+``` r
+crosstab <- CrossTable(merged_data$DE, merged_data$flow1)
+```
+
+### Print the Crosstab Results
+
+``` r
+cat("Summary of Crosstab:\n")
+print(crosstab)
+```
+
+## Task 2: If-Else Conditions
+
+### Run an If-Else for "DE" Based on "Year"
+
+``` r
+merged_data$diplomatic_relations <- ifelse(merged_data$DE == 0, "No diplomatic relations", "Some diplomatic relations")
+```
+
+### Print the Results
+
+``` r
+print(merged_data[, c("DE", "diplomatic_relations")])
+```
+
+## Task 3: Looping
+
+### Create a New Variable for Total Flow
+
+``` r
+merged_data$total_flow <- NA
+```
+
+### Loop Through Each Unique Year
+
+``` r
+for (y in unique(merged_data$year)) {
+  total_flow <- sum(merged_data$flow1[merged_data$year == y],
+                    merged_data$flow2[merged_data$year == y])
+```
+
+### Assign the Total Flow Value to Each Year
+
+``` r
+  merged_data$total_flow[merged_data$year == y] <- total_flow
+}
+```
+### Print the Updated Dataset with Total Flow
+``` r
+print(merged_data)
+```
